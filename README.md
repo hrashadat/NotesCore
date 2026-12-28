@@ -58,6 +58,14 @@ python eval.py --api-url http://127.0.0.1:8000
 
 The evaluation cases are based on the German and Calculus notes currently represented in the local sample index. Source matching and expected-answer/refusal checks are lexical heuristics, not a substitute for human review; the script requires a configured Gemini API key.
 
+## Render demo
+
+The root `render.yaml` defines a free web service in Frankfurt with `/health` as its service health check. Create it from the Render Dashboard by connecting this repository as a Blueprint and deploying the `notescore` service.
+
+This free demo intentionally deploys without the local ChromaDB index or PDFs; both are excluded from Git. Render Free has an ephemeral filesystem and spins down after 15 minutes without traffic, so `/health` can return HTTP 200 while `chroma_exists` is `false`, and `/sources` and `/ask` will not have the study corpus. Do not commit the local index to make it deploy. For a live RAG corpus, use persistent or external storage and add `GOOGLE_API_KEY` as a secret in the Render dashboard.
+
+For uptime checks, create an HTTP(s) monitor in UptimeRobot for `https://<your-service>.onrender.com/health` with a 5-minute interval. These checks keep the free service active and consume its shared monthly free-instance hours.
+
 ## GitHub repository rename
 
 If you rename the GitHub repository, use **Settings → General → Repository name**. The local folder currently has no Git metadata or configured remote. After a repository exists at the new URL, verify it before updating any local clone:
