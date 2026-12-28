@@ -80,7 +80,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--api-url",
-        help="Evaluate a running API instead of calling ChromaDB/Gemini directly.",
+        help="Evaluate a running API instead of calling the vector store/Gemini directly.",
     )
     args = parser.parse_args()
 

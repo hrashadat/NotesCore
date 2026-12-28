@@ -7,19 +7,23 @@ import uuid
 from pathlib import Path
 from typing import Optional
 
-import chromadb
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from langchain_community.vectorstores import Chroma
 from langchain_google_genai import (
     ChatGoogleGenerativeAI,
     GoogleGenerativeAIEmbeddings,
 )
 from pydantic import BaseModel
 from src.pdf_ingestion import load_pdf_chunks
+from src.vector_store import (
+    VectorStoreUnavailable,
+    create_vector_store,
+    uses_remote_database,
+    vector_store_available,
+)
 
 load_dotenv()
 
@@ -27,7 +31,6 @@ CHROMA_DIR = os.getenv("CHROMA_DIR", "./chroma_db")
 PDF_DIR = os.getenv("PDF_DIR", "./data/pdfs")
 EMBEDDING_MODEL = "models/gemini-embedding-001"
 LLM_MODEL = "models/gemini-3.5-flash-lite"
-COLLECTION_NAME = "langchain"
 UPLOAD_TOKEN = os.getenv("UPLOAD_TOKEN", "")
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_UPLOAD_REQUEST_BYTES = MAX_UPLOAD_BYTES + 128 * 1024
@@ -145,11 +148,6 @@ class PDFUploadResponse(BaseModel):
     chunks: int
 
 
-def _require_chroma_dir() -> None:
-    if not os.path.isdir(CHROMA_DIR):
-        raise FileNotFoundError(CHROMA_DIR)
-
-
 def _page_number(metadata: dict) -> int:
     try:
         return int(metadata.get("page", 0)) + 1
@@ -158,7 +156,8 @@ def _page_number(metadata: dict) -> int:
 
 
 def _source_filename(metadata: dict) -> str:
-    return Path(metadata.get("source") or "bilinmir").name or "bilinmir"
+    source = str(metadata.get("source") or "bilinmir").replace("\\", "/")
+    return Path(source).name or "bilinmir"
 
 
 def _extract_text(content) -> str:
@@ -176,16 +175,17 @@ def _extract_text(content) -> str:
 
 
 def answer_question(question: str, source_filter: Optional[str] = None) -> dict:
-    _require_chroma_dir()
+    if not uses_remote_database() and not os.path.isdir(CHROMA_DIR):
+        raise FileNotFoundError(CHROMA_DIR)
     source_filter = (
         source_filter.strip().lower()
         if source_filter and source_filter.strip()
         else None
     )
     embeddings = GoogleGenerativeAIEmbeddings(model=EMBEDDING_MODEL)
-    db = Chroma(
-        persist_directory=CHROMA_DIR,
+    db = create_vector_store(
         embedding_function=embeddings,
+        persist_directory=CHROMA_DIR,
     )
     raw_docs = db.similarity_search(question, k=8)
 
@@ -193,13 +193,13 @@ def answer_question(question: str, source_filter: Optional[str] = None) -> dict:
         docs = [
             doc
             for doc in raw_docs
-            if source_filter in os.path.basename(doc.metadata.get("source", "")).lower()
+            if source_filter in _source_filename(doc.metadata).lower()
         ][:3]
     else:
         picked = []
         seen_sources = set()
         for doc in raw_docs:
-            source = os.path.basename(doc.metadata.get("source", ""))
+            source = _source_filename(doc.metadata)
             if source not in seen_sources:
                 picked.append(doc)
                 seen_sources.add(source)
@@ -252,7 +252,7 @@ CAVAB:"""
 def health() -> dict:
     return {
         "status": "ok",
-        "chroma_exists": os.path.isdir(CHROMA_DIR),
+        "chroma_exists": vector_store_available(CHROMA_DIR),
     }
 
 
@@ -267,10 +267,8 @@ def serve_ui() -> FileResponse:
 @app.get("/sources", response_model=list[SourceInfo])
 def sources() -> list[SourceInfo]:
     try:
-        _require_chroma_dir()
-        client = chromadb.PersistentClient(path=CHROMA_DIR)
-        collection = client.get_collection(name=COLLECTION_NAME)
-        data = collection.get(include=["metadatas"])
+        store = create_vector_store(persist_directory=CHROMA_DIR)
+        data = store.get(include=["metadatas"])
         pages_by_file = {}
         for metadata in data.get("metadatas") or []:
             filename = _source_filename(metadata or {})
@@ -284,13 +282,13 @@ def sources() -> list[SourceInfo]:
     except FileNotFoundError:
         raise HTTPException(
             status_code=503,
-            detail="ChromaDB is unavailable. Run the ingestion script first.",
+            detail="Vector database is unavailable. Configure DATABASE_URL or ingest local PDFs.",
         )
     except Exception as exc:
-        logger.exception("Could not read source metadata from ChromaDB")
+        logger.exception("Could not read vector-store source metadata")
         raise HTTPException(
             status_code=503,
-            detail="ChromaDB source metadata is unavailable.",
+            detail="Vector-store source metadata is unavailable.",
         ) from exc
 
 
@@ -381,17 +379,24 @@ def upload_pdf(
                 detail="The PDF contains no extractable text.",
             )
 
-        Path(CHROMA_DIR).mkdir(parents=True, exist_ok=True)
+        if not uses_remote_database():
+            Path(CHROMA_DIR).mkdir(parents=True, exist_ok=True)
         embeddings = GoogleGenerativeAIEmbeddings(model=EMBEDDING_MODEL)
-        vector_store = Chroma(
-            persist_directory=CHROMA_DIR,
+        vector_store = create_vector_store(
             embedding_function=embeddings,
-            collection_name=COLLECTION_NAME,
+            persist_directory=CHROMA_DIR,
         )
         chunk_ids = [str(uuid.uuid4()) for _ in chunks]
 
         with upload_lock:
-            if target_path.exists():
+            existing_metadata = vector_store.get(include=["metadatas"]).get(
+                "metadatas"
+            ) or []
+            if target_path.exists() or any(
+                _source_filename(metadata or {}).casefold()
+                == original_name.casefold()
+                for metadata in existing_metadata
+            ):
                 raise HTTPException(
                     status_code=409,
                     detail="A PDF with this filename is already indexed.",
@@ -420,6 +425,12 @@ def upload_pdf(
         )
     except HTTPException:
         raise
+    except VectorStoreUnavailable as exc:
+        logger.exception("Supabase vector store is unavailable")
+        raise HTTPException(
+            status_code=503,
+            detail="Vector database is unavailable. Check DATABASE_URL.",
+        ) from exc
     except Exception as exc:
         logger.exception("PDF indexing failed")
         raise HTTPException(
@@ -444,8 +455,14 @@ def ask(request: AskRequest) -> dict:
     except FileNotFoundError:
         raise HTTPException(
             status_code=503,
-            detail="ChromaDB is unavailable. Run the ingestion script first.",
+            detail="Vector database is unavailable. Configure DATABASE_URL or ingest local PDFs.",
         )
+    except VectorStoreUnavailable as exc:
+        logger.exception("Vector database is unavailable")
+        raise HTTPException(
+            status_code=503,
+            detail="Vector database is unavailable. Check DATABASE_URL.",
+        ) from exc
     except Exception as exc:
         logger.exception("Question retrieval or generation failed")
         raise HTTPException(

@@ -1,9 +1,14 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFDirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
-from langchain_community.vectorstores import Chroma
+
+if __package__:
+    from .vector_store import create_vector_store, uses_remote_database
+else:
+    from vector_store import create_vector_store, uses_remote_database
 
 load_dotenv()
 
@@ -30,16 +35,19 @@ def main():
     )
     chunks = text_splitter.split_documents(documents)
 
-    print(f"{len(chunks)} metin parçası oluşturuldu. ChromaDB'ye yazılıyor...")
+    print(f"{len(chunks)} metin parçası oluşturuldu. Vektör bazasına yazılıyor...")
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
 
-    Chroma.from_documents(
-        documents=chunks,
-        embedding=embeddings,
-        persist_directory=CHROMA_DIR
+    if not uses_remote_database():
+        Path(CHROMA_DIR).mkdir(parents=True, exist_ok=True)
+    vector_store = create_vector_store(
+        embedding_function=embeddings,
+        persist_directory=CHROMA_DIR,
     )
+    vector_store.add_documents(chunks)
 
-    print(f"Tamamlandı! Veritabanı '{CHROMA_DIR}' klasörüne kaydedildi.")
+    backend = "Supabase PostgreSQL/pgvector" if uses_remote_database() else CHROMA_DIR
+    print(f"Tamamlandı! İndeks saxlandı: {backend}")
 
 if __name__ == "__main__":
     main()

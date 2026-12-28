@@ -2,7 +2,11 @@ import os
 import warnings
 from dotenv import load_dotenv
 from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
-from langchain_community.vectorstores import Chroma
+
+if __package__:
+    from .vector_store import create_vector_store, uses_remote_database
+else:
+    from vector_store import create_vector_store, uses_remote_database
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 load_dotenv()
@@ -25,12 +29,15 @@ def extract_text(content):
 
 
 def main():
-    if not os.path.isdir(CHROMA_DIR):
+    if not uses_remote_database() and not os.path.isdir(CHROMA_DIR):
         print(f"Xəta: '{CHROMA_DIR}' bazası tapılmadı. Əvvəl 'python src\\ingest.py' işlət.")
         return
 
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
-    db = Chroma(persist_directory=CHROMA_DIR, embedding_function=embeddings)
+    db = create_vector_store(
+        embedding_function=embeddings,
+        persist_directory=CHROMA_DIR,
+    )
     llm = ChatGoogleGenerativeAI(model="models/gemini-3.5-flash-lite")
 
     source_filter = None

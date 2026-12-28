@@ -13,8 +13,8 @@ class ApiTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(api.app)
 
-    def test_health_reports_chroma_directory(self):
-        with patch.object(api.os.path, "isdir", return_value=True):
+    def test_health_reports_vector_store_availability(self):
+        with patch.object(api, "vector_store_available", return_value=True):
             response = self.client.get("/health")
 
         self.assertEqual(response.status_code, 200)
@@ -96,13 +96,8 @@ class ApiTests(unittest.TestCase):
                 ]
             }
         )
-        client = SimpleNamespace(
-            get_collection=lambda name: collection,
-        )
-        with (
-            patch.object(api.os.path, "isdir", return_value=True),
-            patch.object(api.chromadb, "PersistentClient", return_value=client),
-        ):
+        store = SimpleNamespace(get=lambda include: collection.get(include=include))
+        with patch.object(api, "create_vector_store", return_value=store):
             response = self.client.get("/sources")
 
         self.assertEqual(response.status_code, 200)
@@ -117,7 +112,10 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
 
     def test_ask_maps_missing_database_to_service_unavailable(self):
-        with patch.object(api.os.path, "isdir", return_value=False):
+        with (
+            patch.object(api, "uses_remote_database", return_value=False),
+            patch.object(api.os.path, "isdir", return_value=False),
+        ):
             response = self.client.post("/ask", json={"question": "Sual?"})
 
         self.assertEqual(response.status_code, 503)
@@ -198,15 +196,17 @@ class ApiTests(unittest.TestCase):
             vector_store = SimpleNamespace(
                 add_documents=Mock(return_value=["chunk-1", "chunk-2"]),
                 delete=Mock(),
+                get=Mock(return_value={"metadatas": []}),
             )
             with (
                 patch.object(api, "UPLOAD_TOKEN", "expected-token"),
                 patch.dict(api.os.environ, {"GOOGLE_API_KEY": "test-key"}),
+                patch.object(api, "uses_remote_database", return_value=False),
                 patch.object(api, "PDF_DIR", str(pdf_directory)),
                 patch.object(api, "CHROMA_DIR", str(chroma_directory)),
                 patch.object(api, "load_pdf_chunks", return_value=chunks),
                 patch.object(api, "GoogleGenerativeAIEmbeddings"),
-                patch.object(api, "Chroma", return_value=vector_store),
+                patch.object(api, "create_vector_store", return_value=vector_store),
             ):
                 response = self.client.post(
                     "/upload",
@@ -239,9 +239,8 @@ class ApiTests(unittest.TestCase):
         )
 
         with (
-            patch.object(api, "_require_chroma_dir"),
             patch.object(api, "GoogleGenerativeAIEmbeddings"),
-            patch.object(api, "Chroma", return_value=vector_store),
+            patch.object(api, "create_vector_store", return_value=vector_store),
             patch.object(api, "ChatGoogleGenerativeAI", return_value=llm),
         ):
             result = api.answer_question("Question")
