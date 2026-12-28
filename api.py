@@ -156,6 +156,7 @@ CAVAB:"""
 
 
 @app.get("/health")
+@app.head("/health", include_in_schema=False)
 def health() -> dict:
     return {
         "status": "ok",

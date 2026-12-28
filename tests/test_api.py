@@ -21,6 +21,12 @@ class ApiTests(unittest.TestCase):
             {"status": "ok", "chroma_exists": True},
         )
 
+    def test_health_supports_head_for_monitors(self):
+        response = self.client.head("/health")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b"")
+
     def test_root_serves_the_chat_ui(self):
         response = self.client.get("/")
 
