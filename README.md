@@ -64,6 +64,10 @@ Chat: <http://127.0.0.1:8000/> · API sənədləri: <http://127.0.0.1:8000/docs>
 
 Web chat mənbə seçimi, cavab istinadları və tapılmış hissələrin siyahısını göstərir. `PDF əlavə et` düyməsi ilə PDF-ni yükləyib indeksə əlavə etmək olar; bunun üçün `GOOGLE_API_KEY` və güclü `UPLOAD_TOKEN` lazımdır. Tokeni forma daxil et, onu sayta və repoya yazma. Fayl maksimum 20 MB ola bilər. İndeksləmə zamanı PDF mətn parçaları Gemini API-yə göndərilir.
 
+### Telefonda PWA kimi istifadə
+
+Saytı telefonda HTTPS ünvanı ilə açıb brauzerin menyusundan **Əsas ekrana əlavə et** və ya **Tətbiqi quraşdır** seç. Əsas ekranda NotesCore loqosu görünəcək; tətbiq ayrıca pəncərədə açılacaq.
+
 ## Qiymətləndirmə
 
 Nümunə sualları seçilmiş vektor bazası və Gemini ilə yoxla:

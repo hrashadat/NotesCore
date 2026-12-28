@@ -1,3 +1,4 @@
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +37,11 @@ class ApiTests(unittest.TestCase):
         self.assertIn("text/html", response.headers["content-type"])
         self.assertIn("NotesCore", response.text)
         self.assertIn('href="/assets/notescore-logo.png"', response.text)
+        self.assertIn('href="/assets/manifest.webmanifest"', response.text)
+        self.assertIn(
+            'href="/assets/notescore-icon-180.png"',
+            response.text,
+        )
         self.assertIn('src="/assets/notescore-logo.png"', response.text)
         self.assertNotIn('class="empty-mascot"', response.text)
         self.assertIn("Baza tapılmadı", response.text)
@@ -52,6 +58,9 @@ class ApiTests(unittest.TestCase):
         assets = (
             ("mascot.png", "image/png", b"\x89PNG\r\n\x1a\n"),
             ("notescore-logo.png", "image/png", b"\x89PNG\r\n\x1a\n"),
+            ("notescore-icon-180.png", "image/png", b"\x89PNG\r\n\x1a\n"),
+            ("notescore-icon-192.png", "image/png", b"\x89PNG\r\n\x1a\n"),
+            ("notescore-icon-512.png", "image/png", b"\x89PNG\r\n\x1a\n"),
             (
                 "Gemini_Generated_Image_5ad636a6feba2aaa.jpeg",
                 "image/jpeg",
@@ -65,6 +74,53 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertEqual(response.headers["content-type"], content_type)
                 self.assertTrue(response.content.startswith(signature))
+
+    def test_pwa_manifest_declares_installable_app_icons(self):
+        response = self.client.get("/assets/manifest.webmanifest")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.headers["content-type"],
+            "application/manifest+json",
+        )
+        self.assertEqual(
+            response.json(),
+            {
+                "name": "NotesCore",
+                "short_name": "NotesCore",
+                "description": "PDF sənədlərində axtarış et, istinadlı cavab al.",
+                "start_url": "/",
+                "scope": "/",
+                "display": "standalone",
+                "background_color": "#111315",
+                "theme_color": "#111315",
+                "icons": [
+                    {
+                        "src": "/assets/notescore-icon-192.png",
+                        "sizes": "192x192",
+                        "type": "image/png",
+                        "purpose": "any",
+                    },
+                    {
+                        "src": "/assets/notescore-icon-512.png",
+                        "sizes": "512x512",
+                        "type": "image/png",
+                        "purpose": "any",
+                    },
+                ],
+            },
+        )
+
+    def test_pwa_icon_dimensions_match_manifest(self):
+        for size in (180, 192, 512):
+            with self.subTest(size=size):
+                response = self.client.get(f"/assets/notescore-icon-{size}.png")
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    struct.unpack(">II", response.content[16:24]),
+                    (size, size),
+                )
 
     def test_local_preview_origin_allows_upload_header(self):
         response = self.client.options(
