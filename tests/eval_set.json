@@ -1,0 +1,60 @@
+{
+  "cases": [
+    {
+      "id": "german-greeting",
+      "question": "Alman dilində \"Hallo!\" nə deməkdir və hansı ünsiyyətdə işlənir?",
+      "expected_source": "Alman Dili",
+      "expected_answer_terms": ["Salam", "qeyri-rəsmi"]
+    },
+    {
+      "id": "guten-morgen",
+      "question": "\"Guten Morgen\" nə deməkdir və təxminən saat neçəyə qədər istifadə olunur?",
+      "expected_source": "Alman Dili",
+      "expected_answer_terms": ["Sabahınız xeyir", "11:00"]
+    },
+    {
+      "id": "lernen-present",
+      "question": "Alman dilində lernen feilinin ich və du formaları hansılardır?",
+      "expected_source": "Alman Dili",
+      "expected_answer_terms": ["ich lerne", "du lernst"]
+    },
+    {
+      "id": "german-plural-article",
+      "question": "Alman dilində cəm isimlər üçün hansı artikl işlədilir?",
+      "expected_source": "Alman Dili",
+      "expected_answer_terms": ["die"]
+    },
+    {
+      "id": "derivative-meaning",
+      "question": "Qeydlərə əsasən törəmənin həndəsi mənası nədir?",
+      "expected_source": "Calculus",
+      "expected_answer_terms": ["toxunan", "bucaq əmsalı"]
+    },
+    {
+      "id": "indefinite-integral",
+      "question": "Qüvvət funksiyasının qeyri-müəyyən inteqralı necə yazılır və şərti nədir?",
+      "expected_source": "Calculus",
+      "expected_answer_terms": ["n + 1", "C"]
+    },
+    {
+      "id": "japan-capital",
+      "question": "Yaponiyanın paytaxtı hansıdır?",
+      "expect_refusal": true
+    },
+    {
+      "id": "water-formula",
+      "question": "Suyun kimyəvi formulu nədir?",
+      "expect_refusal": true
+    },
+    {
+      "id": "iphone-release",
+      "question": "İlk iPhone hansı ildə təqdim olunub?",
+      "expect_refusal": true
+    },
+    {
+      "id": "relativity-author",
+      "question": "Nisbilik nəzəriyyəsini kim irəli sürüb?",
+      "expect_refusal": true
+    }
+  ]
+}
