@@ -65,7 +65,7 @@
       padding: 0 24px;
       border-bottom: 1px solid var(--soft-line);
     }
-    .brand, .topbar-tools, .health-pill, .source-total {
+    .brand, .topbar-tools, .health-pill {
       display: inline-flex;
       align-items: center;
     }
@@ -98,8 +98,6 @@
     .health-pill[data-state="healthy"] .health-dot { background: var(--healthy); }
     .health-pill[data-state="error"] { color: var(--error); }
     .health-pill[data-state="error"] .health-dot { background: var(--error); }
-    .source-total { gap: 6px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .source-total strong { color: var(--ink); font-size: 14px; font-weight: 600; }
     .toolbar-button {
       min-height: 35px;
       padding: 0 13px;
@@ -114,125 +112,23 @@
     .toolbar-button:hover { background: var(--panel-hover); }
 
     .workspace {
-      display: grid;
+      display: flex;
       min-height: 0;
       flex: 1;
-      grid-template-columns: 280px minmax(0, 1fr);
-      gap: 14px;
+      justify-content: center;
       padding: 14px;
     }
-    .workspace.sources-collapsed { grid-template-columns: 0 minmax(0, 1fr); gap: 0; }
-    .sources-sidebar, .chat-column {
+    .chat-column {
       min-width: 0;
       min-height: 0;
+      flex: 1;
+      max-width: 1180px;
       overflow: hidden;
+      border: 1px solid var(--soft-line);
       border-radius: var(--round);
       background: var(--panel);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .16);
     }
-    .sources-sidebar { display: flex; flex-direction: column; }
-    .sidebar-inner {
-      display: flex;
-      width: 280px;
-      min-height: 0;
-      flex: 1;
-      flex-direction: column;
-      padding: 22px 18px 17px;
-    }
-    .section-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .section-heading h2 { margin: 0; font-size: 17px; font-weight: 600; }
-    .source-count-small { color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
-    .source-search {
-      width: 100%;
-      height: 42px;
-      padding: 0 13px;
-      border: 1px solid var(--soft-line);
-      border-radius: 13px;
-      background: #141719;
-      color: var(--ink);
-      font-size: 14px;
-      transition: border-color 120ms ease, background-color 120ms ease;
-    }
-    .source-search::placeholder { color: var(--quiet); }
-    .source-search:focus { border-color: var(--accent); outline: none; }
-    .scope-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 20px 2px 9px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-    .all-sources {
-      padding: 5px 10px;
-      border: 0;
-      border-radius: 999px;
-      background: transparent;
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 13px;
-      transition: background-color 120ms ease;
-    }
-    .all-sources:hover, .all-sources[aria-pressed="true"] { background: var(--panel-raised); color: var(--ink); }
-    .source-list {
-      display: flex;
-      min-height: 0;
-      flex: 1;
-      flex-direction: column;
-      gap: 7px;
-      margin: 0 -5px;
-      padding: 0 5px 12px;
-      overflow-y: auto;
-      list-style: none;
-    }
-    .source-entry { min-width: 0; }
-    .source-choice {
-      display: flex;
-      width: 100%;
-      align-items: flex-start;
-      gap: 11px;
-      padding: 12px 11px;
-      border: 0;
-      border-radius: 14px;
-      background: transparent;
-      text-align: left;
-      cursor: pointer;
-      transition: background-color 120ms ease;
-    }
-    .source-choice:hover { background: var(--panel-raised); }
-    .source-choice[aria-pressed="true"] { background: var(--accent-soft); }
-    .source-marker {
-      width: 9px;
-      height: 12px;
-      flex: 0 0 auto;
-      margin-top: 4px;
-      border-radius: 3px;
-      background: #6C7471;
-    }
-    .source-choice[aria-pressed="true"] .source-marker { background: var(--accent); }
-    .source-copy { display: block; min-width: 0; }
-    .source-filename {
-      display: block;
-      color: var(--ink);
-      font-size: 13px;
-      line-height: 1.55;
-      overflow-wrap: anywhere;
-    }
-    .source-pages { display: block; margin-top: 3px; color: var(--quiet); font-size: 12px; }
-    .source-empty { padding: 12px 10px; color: var(--muted); font-size: 13px; line-height: 1.55; }
-    .sidebar-note {
-      padding: 14px 12px 0;
-      color: var(--quiet);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-    .sidebar-note strong { display: block; margin-bottom: 3px; color: var(--muted); font-size: 13px; font-weight: 500; }
 
     .chat-column { display: flex; flex-direction: column; background: #15181A; }
     .chat-heading {
@@ -244,9 +140,23 @@
       padding: 0 25px;
       background: var(--panel);
     }
-    .chat-heading-title { display: flex; min-width: 0; align-items: baseline; gap: 10px; }
+    .chat-heading-title { display: flex; min-width: 0; align-items: center; gap: 10px; }
     .chat-heading h2 { margin: 0; font-size: 17px; font-weight: 600; }
-    .active-scope { max-width: min(45vw, 320px); min-width: 0; overflow: hidden; color: var(--quiet); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+    .source-picker {
+      width: min(36vw, 165px);
+      min-width: 90px;
+      height: 34px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--panel-raised);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      text-overflow: ellipsis;
+      transition: background-color 120ms ease;
+    }
+    .source-picker:hover { background: var(--panel-hover); }
     .thread {
       display: flex;
       width: min(100%, 900px);
@@ -342,7 +252,7 @@
     .passage-page { display: block; margin-top: 2px; color: var(--quiet); font-size: 12px; }
 
     .composer-area { width: min(100%, 900px); align-self: center; padding: 0 clamp(16px, 4vw, 46px) 17px; }
-    .prompt-chips { display: flex; gap: 8px; margin: 0 0 11px 46px; overflow-x: auto; scrollbar-width: thin; }
+    .prompt-chips { display: flex; gap: 8px; margin: 0 0 11px 11px; overflow-x: auto; scrollbar-width: thin; }
     .prompt-chip {
       flex: 0 0 auto;
       min-height: 35px;
@@ -358,7 +268,7 @@
     .prompt-chip:hover { background: var(--panel-hover); color: var(--ink); }
     .composer {
       display: grid;
-      grid-template-columns: 34px minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 10px;
       align-items: end;
       padding: 11px;
@@ -367,16 +277,6 @@
       transition: background-color 120ms ease;
     }
     .composer:focus-within { background: #202529; }
-    .composer-mark {
-      display: grid;
-      width: 34px;
-      height: 34px;
-      place-items: center;
-      border-radius: 12px;
-      background: var(--panel-raised);
-      color: var(--muted);
-      font-size: 16px;
-    }
     .question-input {
       width: 100%;
       min-height: 34px;
@@ -407,7 +307,7 @@
     }
     .send-button:hover:not(:disabled) { background: #3272CE; }
     .send-button:disabled { cursor: wait; opacity: .58; }
-    .composer-meta { display: flex; justify-content: space-between; gap: 12px; margin: 8px 3px 0 46px; color: var(--quiet); font-size: 11px; }
+    .composer-meta { display: flex; justify-content: space-between; gap: 12px; margin: 8px 3px 0 11px; color: var(--quiet); font-size: 11px; }
     .hidden { display: none !important; }
 
     @media (max-width: 900px) {
@@ -416,15 +316,7 @@
       .topbar-tools { gap: 7px; }
       .brand-mark { width: 34px; height: 34px; border-radius: 12px; }
       .brand-name { font-size: 16px; }
-      .workspace { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
-      .sources-sidebar { max-height: 300px; flex: 0 0 auto; }
-      .sidebar-inner { width: 100%; padding: 12px; }
-      .section-heading { margin-bottom: 9px; }
-      .scope-row { margin: 12px 2px 6px; }
-      .source-choice { padding: 9px 11px; }
-      .source-list { max-height: 130px; flex: 0 1 auto; }
-      .sidebar-note { padding-top: 8px; }
-      .workspace.sources-collapsed .sources-sidebar { display: none; }
+      .workspace { padding: 10px; }
       .chat-heading { min-height: 54px; padding: 0 16px; }
       .thread { padding: 20px 15px; }
       .composer-area { padding: 0 12px 12px; }
@@ -438,14 +330,11 @@
       .brand-name { font-size: 14px; }
       .topbar-tools { gap: 5px; }
       .health-pill { min-height: 31px; gap: 5px; padding: 0 8px; font-size: 11px; }
-      .source-total { gap: 3px; font-size: 10px; }
-      .source-total strong { font-size: 12px; }
-      .source-total span { display: none; }
       .toolbar-button { min-height: 31px; padding: 0 8px; font-size: 11px; }
       .chat-heading { min-height: 50px; padding: 0 13px; }
       .chat-heading-title { gap: 7px; }
       .chat-heading h2 { font-size: 15px; }
-      .active-scope { max-width: clamp(80px, 34vw, 165px); font-size: 11px; }
+      .source-picker { width: min(40vw, 145px); min-width: 88px; height: 31px; padding: 0 9px; font-size: 11px; }
       .thread { padding: 17px 12px; }
       .turn { max-width: 94%; gap: 8px; }
       .turn-marker { width: 29px; height: 29px; border-radius: 10px; }
@@ -453,8 +342,7 @@
       .prompt-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; }
       .prompt-chip { min-width: 0; min-height: 36px; font-size: 11px; white-space: normal; }
       .prompt-chip:last-child { width: calc(50% - 4px); grid-column: 1 / -1; justify-self: center; }
-      .composer { grid-template-columns: 29px minmax(0, 1fr) auto; gap: 7px; padding: 8px; }
-      .composer-mark { width: 29px; height: 29px; border-radius: 10px; }
+      .composer { grid-template-columns: minmax(0, 1fr) auto; gap: 7px; padding: 8px; }
       .question-input { min-height: 29px; font-size: 14px; }
       .send-button { min-width: 57px; height: 32px; padding: 0 9px; font-size: 11px; }
       .composer-meta { display: none; }
@@ -468,7 +356,6 @@
       .topbar { min-height: 0; flex-wrap: wrap; padding: 8px 10px; }
       .brand { flex: 1 1 100%; }
       .topbar-tools { width: 100%; justify-content: space-between; }
-      .active-scope { max-width: 30vw; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -483,43 +370,22 @@
         <span class="brand-name">NotesCore</span>
       </div>
       <div class="topbar-tools">
-        <button class="toolbar-button" id="sourcesToggle" type="button" aria-expanded="true" aria-controls="sourcesSidebar">Mənbələr</button>
         <span class="health-pill" id="healthPill" data-state="checking" role="status" aria-live="polite">
           <span class="health-dot" aria-hidden="true"></span>
           <span id="healthText">API yoxlanır</span>
         </span>
-        <span class="source-total" aria-label="Söhbət filtrində mənbə sayı"><strong id="sourceCount">—</strong><span>mənbə</span></span>
         <button class="toolbar-button" id="clearButton" type="button">Təmizlə</button>
       </div>
     </header>
 
-    <div class="workspace" id="workspace">
-      <aside class="sources-sidebar" id="sourcesSidebar" aria-label="Mənbələr">
-        <div class="sidebar-inner">
-          <div class="section-heading">
-            <h2>Mənbələr</h2>
-            <span class="source-count-small" id="sidebarSourceCount">0</span>
-          </div>
-          <input class="source-search" id="sourceSearch" type="search" placeholder="Axtar..." aria-label="Mənbələrdə axtar" autocomplete="off">
-          <div class="scope-row">
-            <span>Sualın mənbəyi</span>
-            <button class="all-sources" id="allSources" type="button" aria-pressed="true">Hamısı</button>
-          </div>
-          <ul class="source-list" id="sourceList" aria-live="polite">
-            <li class="source-empty">Mənbələr yüklənir...</li>
-          </ul>
-          <div class="sidebar-note">
-            <strong id="indexNote">Baza yoxlanır</strong>
-            <span>PDF-ləri yenilə: python src\ingest.py</span>
-          </div>
-        </div>
-      </aside>
-
+    <div class="workspace">
       <main class="chat-column">
         <div class="chat-heading">
           <div class="chat-heading-title">
             <h2>Söhbət</h2>
-            <span class="active-scope" id="activeScope">Bütün qeydlər</span>
+            <select class="source-picker" id="sourcePicker" aria-label="Mənbə filtri">
+              <option value="">Hamısı</option>
+            </select>
           </div>
         </div>
 
@@ -537,7 +403,6 @@
             <button class="prompt-chip" type="button" data-question="Törəmənin həndəsi mənası nədir?">Törəmənin mənası</button>
           </div>
           <form class="composer" id="askForm">
-            <span class="composer-mark" aria-hidden="true">+</span>
             <label class="hidden" for="questionInput">Sualını yaz</label>
             <textarea class="question-input" id="questionInput" rows="1" maxlength="4000" placeholder="Sualını yaz..." autocomplete="off"></textarea>
             <button class="send-button" id="sendButton" type="submit">Göndər</button>
@@ -552,17 +417,9 @@
   </div>
 
   <script>
-    const workspace = document.getElementById("workspace");
-    const sourcesToggle = document.getElementById("sourcesToggle");
     const healthPill = document.getElementById("healthPill");
     const healthText = document.getElementById("healthText");
-    const indexNote = document.getElementById("indexNote");
-    const sourceCount = document.getElementById("sourceCount");
-    const sidebarSourceCount = document.getElementById("sidebarSourceCount");
-    const sourceSearch = document.getElementById("sourceSearch");
-    const sourceList = document.getElementById("sourceList");
-    const allSources = document.getElementById("allSources");
-    const activeScope = document.getElementById("activeScope");
+    const sourcePicker = document.getElementById("sourcePicker");
     const thread = document.getElementById("thread");
     const emptyState = document.getElementById("emptyState");
     const askForm = document.getElementById("askForm");
@@ -572,16 +429,9 @@
     let selectedSource = "";
     let requestInFlight = false;
 
-    function setHealth(state, label, note) {
+    function setHealth(state, label) {
       healthPill.dataset.state = state;
       healthText.textContent = label;
-      indexNote.textContent = note;
-    }
-
-    function updateSourceCount() {
-      const count = selectedSource ? 1 : indexedSources.length;
-      sourceCount.textContent = String(count);
-      sidebarSourceCount.textContent = String(indexedSources.length);
     }
 
     async function refreshHealth() {
@@ -590,67 +440,27 @@
         if (!response.ok) throw new Error();
         const health = await response.json();
         if (health.chroma_exists) {
-          setHealth("healthy", "Baza hazır", "ChromaDB işləyir");
+          setHealth("healthy", "Baza hazır");
         } else {
-          setHealth("error", "Baza tapılmadı", "Əvvəl PDF-ləri indekslə");
+          setHealth("error", "Baza tapılmadı");
         }
       } catch {
-        setHealth("error", "API əlçatan deyil", "FastAPI serverini yoxla");
+        setHealth("error", "API əlçatan deyil");
       }
     }
 
     function renderSources() {
-      const query = sourceSearch.value.trim().toLocaleLowerCase();
-      const visibleSources = indexedSources.filter((source) =>
-        source.filename.toLocaleLowerCase().includes(query)
-      );
-      sourceList.replaceChildren();
-
-      if (visibleSources.length === 0) {
-        const empty = document.createElement("li");
-        empty.className = "source-empty";
-        empty.textContent = indexedSources.length
-          ? "Mənbə tapılmadı."
-          : "İndekslənmiş mənbə yoxdur.";
-        sourceList.append(empty);
-        return;
+      const options = [new Option("Hamısı", "")];
+      for (const source of indexedSources) {
+        options.push(new Option(source.filename, source.filename));
       }
-
-      for (const source of visibleSources) {
-        const item = document.createElement("li");
-        item.className = "source-entry";
-        const choice = document.createElement("button");
-        choice.className = "source-choice";
-        choice.type = "button";
-        choice.setAttribute("aria-pressed", String(selectedSource === source.filename));
-        choice.addEventListener("click", () => selectSource(source.filename));
-
-        const marker = document.createElement("span");
-        marker.className = "source-marker";
-        marker.setAttribute("aria-hidden", "true");
-        const copy = document.createElement("span");
-        copy.className = "source-copy";
-        const filename = document.createElement("span");
-        filename.className = "source-filename";
-        filename.textContent = source.filename;
-        const pages = document.createElement("span");
-        pages.className = "source-pages";
-        const pageCount = Array.isArray(source.pages) ? source.pages.length : 0;
-        pages.textContent = `${pageCount} səhifə`;
-        copy.append(filename, pages);
-        choice.append(marker, copy);
-        item.append(choice);
-        sourceList.append(item);
-      }
+      sourcePicker.replaceChildren(...options);
+      sourcePicker.value = selectedSource;
     }
 
     function selectSource(filename) {
       selectedSource = filename;
-      const selected = indexedSources.find((source) => source.filename === filename);
-      activeScope.textContent = selected ? selected.filename : "Bütün qeydlər";
-      allSources.setAttribute("aria-pressed", String(!filename));
-      updateSourceCount();
-      renderSources();
+      sourcePicker.value = filename;
     }
 
     async function loadSources() {
@@ -662,18 +472,13 @@
         indexedSources = sources.filter((source) =>
           source && typeof source.filename === "string" && Array.isArray(source.pages)
         );
-        updateSourceCount();
         if (selectedSource && !indexedSources.some((source) => source.filename === selectedSource)) {
-          selectSource("");
-        } else {
-          renderSources();
+          selectedSource = "";
         }
+        renderSources();
       } catch {
         indexedSources = [];
         selectedSource = "";
-        activeScope.textContent = "Bütün qeydlər";
-        allSources.setAttribute("aria-pressed", "true");
-        updateSourceCount();
         renderSources();
       }
     }
@@ -860,8 +665,7 @@
       questionInput.style.height = "auto";
       questionInput.style.height = `${Math.min(questionInput.scrollHeight, 132)}px`;
     });
-    sourceSearch.addEventListener("input", renderSources);
-    allSources.addEventListener("click", () => selectSource(""));
+    sourcePicker.addEventListener("change", () => selectSource(sourcePicker.value));
     document.getElementById("clearButton").addEventListener("click", () => {
       if (requestInFlight) return;
       thread.replaceChildren(emptyState);
@@ -873,15 +677,6 @@
     document.querySelectorAll("[data-question]").forEach((button) => {
       button.addEventListener("click", () => ask(button.dataset.question));
     });
-    sourcesToggle.addEventListener("click", () => {
-      const collapsed = workspace.classList.toggle("sources-collapsed");
-      sourcesToggle.setAttribute("aria-expanded", String(!collapsed));
-    });
-    if (window.matchMedia("(max-width: 760px)").matches) {
-      workspace.classList.add("sources-collapsed");
-      sourcesToggle.setAttribute("aria-expanded", "false");
-    }
-
     refreshHealth();
     loadSources();
     window.setInterval(refreshHealth, 30000);

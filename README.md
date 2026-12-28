@@ -43,7 +43,7 @@ Start the FastAPI service and open its interactive docs at `http://127.0.0.1:800
 uvicorn api:app --reload
 ```
 
-Open `http://127.0.0.1:8000/` for the NotesCore web chat. Its PDF filter loads from `GET /sources`; the interface also shows API/Chroma status and citations returned by `POST /ask`. CORS allows the local API and common `localhost:5500` preview origins by default; override the comma-separated `CORS_ORIGINS` value in `.env` when serving the UI from another origin.
+Open `http://127.0.0.1:8000/` for the NotesCore web chat. Its compact PDF dropdown loads from `GET /sources`; the interface also shows API/Chroma status and citations returned by `POST /ask`. CORS allows the local API and common `localhost:5500` preview origins by default; override the comma-separated `CORS_ORIGINS` value in `.env` when serving the UI from another origin.
 
 - `GET /health` reports service status and whether `CHROMA_DIR` exists.
 - `GET /sources` lists unique filenames with sorted 1-based page numbers.
