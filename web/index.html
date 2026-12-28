@@ -197,15 +197,6 @@
       overflow-y: auto;
     }
     .empty-state { display: flex; min-height: 100%; flex-direction: column; justify-content: center; padding: 18px 4px 35px; }
-    .empty-mascot {
-      display: block;
-      width: min(100%, 180px);
-      height: auto;
-      margin: 0 0 17px;
-      border: 1px solid var(--soft-line);
-      border-radius: 12px;
-      object-fit: cover;
-    }
     .empty-state h3 { max-width: 530px; margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; }
     .empty-state p { margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
 
@@ -429,9 +420,8 @@
 
         <section class="thread" id="thread" aria-label="NotesCore söhbəti" role="log" aria-live="polite" aria-relevant="additions text">
           <div class="empty-state" id="emptyState">
-            <img class="empty-mascot" src="/assets/mascot.png" alt="NotesCore Mascot" width="180" height="103" loading="lazy" decoding="async">
             <h3>PDF sənədlərin barədə sual ver.</h3>
-            <p>Cavab yalnız tapılan mənbələrə əsaslanır.</p>
+            <p>PDF əlavə edib indekslə; mənbələr burada görünəcək.</p>
           </div>
         </section>
 
@@ -492,6 +482,7 @@
     const submitUploadButton = document.getElementById("submitUploadButton");
     let indexedSources = [];
     let selectedSource = "";
+    let sourceStatus = "PDF yoxdur";
     let requestInFlight = false;
 
     function setHealth(state, label) {
@@ -515,11 +506,15 @@
     }
 
     function renderSources() {
-      const options = [new Option("Hamısı", "")];
+      const options = [
+        new Option(indexedSources.length ? "Hamısı" : sourceStatus, "")
+      ];
       for (const source of indexedSources) {
         options.push(new Option(source.filename, source.filename));
       }
       sourcePicker.replaceChildren(...options);
+      sourcePicker.disabled = indexedSources.length === 0;
+      sourcePicker.title = indexedSources.length ? "Mənbə filtri" : sourceStatus;
       sourcePicker.value = selectedSource;
     }
 
@@ -531,12 +526,19 @@
     async function loadSources() {
       try {
         const response = await fetch("/sources", { cache: "no-store" });
-        if (!response.ok) throw new Error();
+        if (!response.ok) {
+          sourceStatus = response.status === 503 ? "Baza tapılmadı" : "Mənbə yüklənmədi";
+          throw new Error();
+        }
         const sources = await response.json();
-        if (!Array.isArray(sources)) throw new Error();
+        if (!Array.isArray(sources)) {
+          sourceStatus = "Mənbə yüklənmədi";
+          throw new Error();
+        }
         indexedSources = sources.filter((source) =>
           source && typeof source.filename === "string" && Array.isArray(source.pages)
         );
+        sourceStatus = indexedSources.length ? "" : "PDF yoxdur";
         if (selectedSource && !indexedSources.some((source) => source.filename === selectedSource)) {
           selectedSource = "";
         }
@@ -544,6 +546,7 @@
       } catch {
         indexedSources = [];
         selectedSource = "";
+        if (!sourceStatus) sourceStatus = "Mənbə yüklənmədi";
         renderSources();
       }
     }
