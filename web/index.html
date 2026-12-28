@@ -3,44 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F6F5F0">
-  <title>NotesCore — study notes</title>
+  <meta name="theme-color" content="#111315">
+  <title>NotesCore</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      color-scheme: light;
+      color-scheme: dark;
       font-family: "Inter", sans-serif;
       font-synthesis: none;
       text-rendering: optimizeLegibility;
-      background: #F6F5F0;
-      color: #161615;
-      --paper: #F6F5F0;
-      --surface: #FFFFFF;
-      --border: #D8D5CC;
-      --ink: #161615;
-      --muted: #5A5955;
-      --subtle: #85827A;
-      --rust: #B84A27;
-      --forest: #1F6F54;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+      background: #111315;
+      color: #F4F4F1;
+      --base: #111315;
+      --panel: #191C1F;
+      --panel-raised: #222629;
+      --panel-hover: #292E32;
+      --ink: #F4F4F1;
+      --muted: #B5B8B6;
+      --quiet: #858A87;
+      --accent: #3F82E4;
+      --accent-soft: #1D2D43;
+      --healthy: #4CB487;
+      --error: #D17C5F;
+      --soft-line: rgba(255, 255, 255, .075);
+      --round: 20px;
     }
 
     * { box-sizing: border-box; }
-
     body {
       min-width: 320px;
       min-height: 100vh;
       margin: 0;
-      background: var(--paper);
+      background: var(--base);
       color: var(--ink);
     }
-
     button, input, textarea { font: inherit; }
     button { color: inherit; }
     button:focus-visible, input:focus-visible, textarea:focus-visible {
-      outline: 2px solid var(--rust);
+      outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
@@ -48,170 +50,143 @@
       display: flex;
       width: 100%;
       height: 100vh;
-      min-height: 540px;
+      height: 100dvh;
+      min-height: 560px;
       flex-direction: column;
       overflow: hidden;
     }
-
     .topbar {
       display: flex;
-      min-height: 58px;
+      min-height: 68px;
       align-items: center;
       justify-content: space-between;
-      gap: 18px;
-      padding: 0 22px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
+      gap: 16px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--soft-line);
     }
-
     .brand, .topbar-tools, .health-pill, .source-total {
       display: inline-flex;
       align-items: center;
     }
-
-    .brand { gap: 9px; flex: 0 0 auto; }
+    .brand { gap: 11px; flex: 0 0 auto; }
     .brand-mark {
       display: grid;
-      width: 27px;
-      height: 27px;
+      width: 38px;
+      height: 38px;
       place-items: center;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--surface);
-      font-size: 13px;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 19px;
       font-weight: 700;
-      line-height: 1;
     }
-    .brand-name { font-size: 13px; font-weight: 700; letter-spacing: -.025em; }
-    .brand-tag { margin-left: 3px; color: var(--muted); font-size: 11px; font-weight: 400; }
-    .topbar-tools { justify-content: flex-end; gap: 16px; min-width: 0; }
-
+    .brand-name { font-size: 18px; font-weight: 700; letter-spacing: -.035em; }
+    .topbar-tools { justify-content: flex-end; gap: 11px; min-width: 0; }
     .health-pill {
-      min-height: 28px;
-      gap: 7px;
-      padding: 0 9px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
+      min-height: 35px;
+      gap: 8px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--panel);
       color: var(--muted);
-      font-size: 11px;
+      font-size: 13px;
       white-space: nowrap;
     }
-    .health-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--subtle); }
-    .health-pill[data-state="healthy"] { border-color: #A8C3B6; color: var(--forest); }
-    .health-pill[data-state="healthy"] .health-dot { background: var(--forest); }
-    .health-pill[data-state="error"] { border-color: #D9B3A6; color: var(--rust); }
-    .health-pill[data-state="error"] .health-dot { background: var(--rust); }
-
-    .source-total {
-      gap: 6px;
-      color: var(--muted);
-      font-size: 11px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .source-total strong { color: var(--ink); font-family: var(--mono); font-size: 11px; font-weight: 500; }
+    .health-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--quiet); }
+    .health-pill[data-state="healthy"] { color: var(--healthy); }
+    .health-pill[data-state="healthy"] .health-dot { background: var(--healthy); }
+    .health-pill[data-state="error"] { color: var(--error); }
+    .health-pill[data-state="error"] .health-dot { background: var(--error); }
+    .source-total { gap: 6px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .source-total strong { color: var(--ink); font-size: 14px; font-weight: 600; }
     .toolbar-button {
-      min-height: 29px;
-      padding: 0 9px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      background: var(--surface);
+      min-height: 35px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--panel-raised);
       color: var(--muted);
       cursor: pointer;
-      font-size: 11px;
-      transition: border-color 120ms ease, background-color 120ms ease;
+      font-size: 13px;
+      transition: background-color 120ms ease;
     }
-    .toolbar-button:hover { border-color: var(--rust); background: #FBF1ED; }
-    .toolbar-button .mono { color: var(--subtle); }
+    .toolbar-button:hover { background: var(--panel-hover); }
 
     .workspace {
       display: grid;
       min-height: 0;
       flex: 1;
       grid-template-columns: 280px minmax(0, 1fr);
-      transition: grid-template-columns 120ms ease;
+      gap: 14px;
+      padding: 14px;
     }
-    .workspace.sources-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
-
-    .sources-sidebar {
-      display: flex;
+    .workspace.sources-collapsed { grid-template-columns: 0 minmax(0, 1fr); gap: 0; }
+    .sources-sidebar, .chat-column {
       min-width: 0;
-      flex-direction: column;
+      min-height: 0;
       overflow: hidden;
-      border-right: 1px solid var(--border);
-      background: #F2F1EB;
+      border-radius: var(--round);
+      background: var(--panel);
     }
+    .sources-sidebar { display: flex; flex-direction: column; }
     .sidebar-inner {
       display: flex;
       width: 280px;
       min-height: 0;
       flex: 1;
       flex-direction: column;
-      padding: 20px 16px 16px;
+      padding: 22px 18px 17px;
     }
     .section-heading {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 15px;
+      gap: 10px;
+      margin-bottom: 18px;
     }
-    .section-heading h2 {
-      margin: 0;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .01em;
-    }
-    .section-index { color: var(--subtle); font-family: var(--mono); font-size: 10px; }
-    .field-label {
-      display: block;
-      margin: 0 0 6px;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-    }
+    .section-heading h2 { margin: 0; font-size: 17px; font-weight: 600; }
+    .source-count-small { color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
     .source-search {
       width: 100%;
-      height: 34px;
-      padding: 0 9px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      background: var(--surface);
+      height: 42px;
+      padding: 0 13px;
+      border: 1px solid var(--soft-line);
+      border-radius: 13px;
+      background: #141719;
       color: var(--ink);
-      font-size: 11px;
+      font-size: 14px;
       transition: border-color 120ms ease, background-color 120ms ease;
     }
-    .source-search::placeholder { color: var(--subtle); }
-    .source-search:focus { border-color: var(--rust); outline: none; }
-
+    .source-search::placeholder { color: var(--quiet); }
+    .source-search:focus { border-color: var(--accent); outline: none; }
     .scope-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin: 15px 0 6px;
+      margin: 20px 2px 9px;
+      color: var(--muted);
+      font-size: 13px;
     }
-    .scope-label { color: var(--subtle); font-size: 10px; }
     .all-sources {
-      padding: 2px 0;
+      padding: 5px 10px;
       border: 0;
+      border-radius: 999px;
       background: transparent;
-      color: var(--rust);
+      color: var(--muted);
       cursor: pointer;
-      font-size: 10px;
-      font-weight: 600;
+      font-size: 13px;
+      transition: background-color 120ms ease;
     }
-    .all-sources:hover { text-decoration: underline; }
+    .all-sources:hover, .all-sources[aria-pressed="true"] { background: var(--panel-raised); color: var(--ink); }
     .source-list {
       display: flex;
       min-height: 0;
       flex: 1;
       flex-direction: column;
-      gap: 4px;
-      margin: 0 -7px;
-      padding: 0 7px 12px;
+      gap: 7px;
+      margin: 0 -5px;
+      padding: 0 5px 12px;
       overflow-y: auto;
       list-style: none;
     }
@@ -220,309 +195,261 @@
       display: flex;
       width: 100%;
       align-items: flex-start;
-      gap: 8px;
-      padding: 8px 7px;
-      border: 1px solid transparent;
-      border-radius: 3px;
+      gap: 11px;
+      padding: 12px 11px;
+      border: 0;
+      border-radius: 14px;
       background: transparent;
       text-align: left;
       cursor: pointer;
-      transition: border-color 120ms ease, background-color 120ms ease;
+      transition: background-color 120ms ease;
     }
-    .source-choice:hover { border-color: var(--border); background: var(--surface); }
-    .source-choice[aria-pressed="true"] { border-color: #D9AA98; background: #FBF1ED; }
+    .source-choice:hover { background: var(--panel-raised); }
+    .source-choice[aria-pressed="true"] { background: var(--accent-soft); }
     .source-marker {
-      width: 7px;
-      height: 9px;
+      width: 9px;
+      height: 12px;
       flex: 0 0 auto;
-      margin-top: 2px;
-      border: 1px solid #98948B;
-      border-radius: 1px;
-      background: var(--surface);
+      margin-top: 4px;
+      border-radius: 3px;
+      background: #6C7471;
     }
-    .source-choice[aria-pressed="true"] .source-marker { border-color: var(--rust); background: var(--rust); }
+    .source-choice[aria-pressed="true"] .source-marker { background: var(--accent); }
     .source-copy { display: block; min-width: 0; }
     .source-filename {
       display: block;
       color: var(--ink);
-      font-family: var(--mono);
-      font-size: 10px;
+      font-size: 13px;
       line-height: 1.55;
       overflow-wrap: anywhere;
     }
-    .source-pages { display: block; margin-top: 2px; color: var(--subtle); font-size: 10px; }
-    .source-empty { padding: 12px 7px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+    .source-pages { display: block; margin-top: 3px; color: var(--quiet); font-size: 12px; }
+    .source-empty { padding: 12px 10px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .sidebar-note {
+      padding: 14px 12px 0;
+      color: var(--quiet);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .sidebar-note strong { display: block; margin-bottom: 3px; color: var(--muted); font-size: 13px; font-weight: 500; }
 
-    .sidebar-notes {
-      display: grid;
-      gap: 11px;
-      padding-top: 13px;
-      border-top: 1px solid var(--border);
-    }
-    .note-block { display: grid; gap: 4px; }
-    .note-label { color: var(--subtle); font-size: 9px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
-    .note-text { color: var(--muted); font-size: 10px; line-height: 1.55; }
-    .endpoint-list { display: flex; flex-wrap: wrap; gap: 5px; }
-    .endpoint {
-      padding: 3px 5px;
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      background: var(--surface);
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 9px;
-    }
-
-    .chat-column {
-      display: flex;
-      min-width: 0;
-      min-height: 0;
-      flex-direction: column;
-      background: var(--paper);
-    }
+    .chat-column { display: flex; flex-direction: column; background: #15181A; }
     .chat-heading {
       display: flex;
-      min-height: 55px;
+      min-height: 66px;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       padding: 0 25px;
-      border-bottom: 1px solid var(--border);
-      background: var(--paper);
+      background: var(--panel);
     }
-    .chat-heading-title { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
-    .chat-heading h2 { margin: 0; font-size: 12px; font-weight: 600; }
-    .active-scope { min-width: 0; color: var(--muted); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .endpoint-label { color: var(--subtle); font-family: var(--mono); font-size: 10px; white-space: nowrap; }
-
+    .chat-heading-title { display: flex; min-width: 0; align-items: baseline; gap: 10px; }
+    .chat-heading h2 { margin: 0; font-size: 17px; font-weight: 600; }
+    .active-scope { min-width: 0; overflow: hidden; color: var(--quiet); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
     .thread {
       display: flex;
-      width: min(100%, 850px);
+      width: min(100%, 900px);
       min-height: 0;
       flex: 1;
       flex-direction: column;
-      gap: 22px;
+      gap: 17px;
       align-self: center;
       padding: 26px clamp(16px, 4vw, 46px) 20px;
       overflow-y: auto;
     }
-    .empty-state {
-      display: flex;
-      min-height: 100%;
-      flex-direction: column;
-      justify-content: center;
-      padding: 16px 0 35px;
-    }
-    .empty-index { margin-bottom: 10px; color: var(--rust); font-family: var(--mono); font-size: 10px; }
-    .empty-state h3 { max-width: 460px; margin: 0; font-size: clamp(22px, 3vw, 30px); font-weight: 500; letter-spacing: -.045em; line-height: 1.18; }
-    .empty-state p { max-width: 470px; margin: 12px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
-    .empty-state .mono { font-family: var(--mono); font-size: 10px; }
+    .empty-state { display: flex; min-height: 100%; flex-direction: column; justify-content: center; padding: 18px 4px 35px; }
+    .empty-state h3 { max-width: 530px; margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 600; letter-spacing: -.045em; line-height: 1.2; }
+    .empty-state p { margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
 
-    .turn { display: grid; grid-template-columns: 27px minmax(0, 1fr); gap: 11px; }
+    .turn {
+      display: flex;
+      width: fit-content;
+      max-width: min(82%, 720px);
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .turn.user { align-self: flex-end; flex-direction: row-reverse; }
     .turn-marker {
       display: grid;
-      width: 25px;
-      height: 25px;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
       place-items: center;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border-radius: 12px;
+      background: var(--panel-raised);
       color: var(--muted);
-      font-family: var(--mono);
-      font-size: 10px;
-      font-weight: 500;
-    }
-    .turn.assistant .turn-marker { border-color: #B9B5AA; color: var(--ink); }
-    .turn-content { min-width: 0; }
-    .turn-meta { display: flex; align-items: baseline; gap: 8px; margin: 1px 0 7px; }
-    .turn-name { font-size: 10px; font-weight: 600; }
-    .turn-kind { color: var(--subtle); font-family: var(--mono); font-size: 9px; }
-    .answer-text {
-      margin: 0;
-      color: var(--ink);
       font-size: 13px;
-      line-height: 1.8;
-      overflow-wrap: anywhere;
-      white-space: pre-wrap;
+      font-weight: 600;
     }
-    .turn.user { grid-template-columns: minmax(0, 1fr) 27px; }
-    .turn.user .turn-marker { grid-column: 2; grid-row: 1; background: #ECEAE3; }
-    .turn.user .turn-content { grid-column: 1; grid-row: 1; }
-    .turn.user .turn-meta { justify-content: flex-end; }
-    .turn.user .answer-text { text-align: right; }
-    .turn.error .turn-marker { border-color: #D9AA98; color: var(--rust); }
-    .turn.error .answer-text { color: var(--rust); }
+    .turn.assistant .turn-marker { background: var(--accent); color: #fff; }
+    .turn-content { min-width: 0; padding: 3px 0; }
+    .turn.user .turn-content { padding: 12px 16px; border-radius: 18px 7px 18px 18px; background: #263648; }
+    .turn-meta { display: flex; align-items: baseline; gap: 8px; margin: 0 0 5px; }
+    .turn-name { font-size: 13px; font-weight: 600; }
+    .turn-kind { color: var(--quiet); font-size: 11px; }
+    .turn.user .turn-meta { display: none; }
+    .answer-text { margin: 0; color: var(--ink); font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .turn.user .answer-text { font-size: 15px; }
+    .turn.error .turn-marker { background: #4B302A; color: #F0A184; }
+    .turn.error .answer-text { color: #E5A18A; }
 
-    .inline-citations { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+    .inline-citations { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
     .citation-chip {
-      min-width: 29px;
-      min-height: 22px;
-      padding: 1px 6px;
-      border: 1px solid #C9C5BA;
-      border-radius: 2px;
-      background: var(--surface);
-      color: var(--rust);
+      min-width: 34px;
+      min-height: 28px;
+      padding: 3px 9px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #9FC4FF;
       cursor: pointer;
-      font-family: var(--mono);
-      font-size: 9px;
+      font-size: 12px;
       font-variant-numeric: tabular-nums;
-      transition: border-color 120ms ease, background-color 120ms ease;
+      transition: background-color 120ms ease;
     }
-    .citation-chip:hover { border-color: var(--rust); background: #FBF1ED; }
+    .citation-chip:hover { background: #29466B; }
     .retrieval-drawer {
+      min-width: min(100%, 440px);
       margin-top: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, .55);
+      overflow: hidden;
+      border-radius: 14px;
+      background: #1C2023;
     }
     .retrieval-drawer summary {
       display: flex;
-      min-height: 33px;
+      min-height: 42px;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 0 9px;
+      padding: 0 14px;
       color: var(--muted);
       cursor: pointer;
-      font-size: 10px;
+      font-size: 13px;
       list-style: none;
       transition: background-color 120ms ease;
     }
     .retrieval-drawer summary::-webkit-details-marker { display: none; }
-    .retrieval-drawer summary::after { color: var(--rust); content: "+"; font-family: var(--mono); font-size: 13px; }
+    .retrieval-drawer summary::after { color: var(--accent); content: "+"; font-size: 17px; }
     .retrieval-drawer[open] summary::after { content: "−"; }
-    .retrieval-drawer summary:hover { background: var(--surface); }
-    .retrieval-label { font-family: var(--mono); font-size: 9px; }
-    .passage-note {
-      margin: 0;
-      padding: 8px 9px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 10px;
-      line-height: 1.55;
-    }
-    .passage-list { display: grid; margin: 0; padding: 0 9px 9px; list-style: none; }
-    .passage-item {
-      display: grid;
-      grid-template-columns: 30px minmax(0, 1fr);
-      gap: 7px;
-      padding: 7px 0;
-      border-top: 1px solid #E8E6DF;
-      scroll-margin: 8px;
-    }
-    .passage-number { color: var(--rust); font-family: var(--mono); font-size: 9px; }
-    .passage-source { min-width: 0; color: var(--ink); font-family: var(--mono); font-size: 9px; line-height: 1.6; overflow-wrap: anywhere; }
-    .passage-page { display: block; margin-top: 2px; color: var(--subtle); font-family: "Inter", sans-serif; font-size: 9px; }
+    .retrieval-drawer summary:hover { background: var(--panel-hover); }
+    .retrieval-count { color: var(--quiet); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .passage-note { margin: 0; padding: 0 14px 10px; color: var(--quiet); font-size: 12px; line-height: 1.55; }
+    .passage-list { display: grid; gap: 6px; margin: 0; padding: 0 10px 10px; list-style: none; }
+    .passage-item { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding: 9px 10px; border-radius: 11px; background: var(--panel); scroll-margin: 8px; }
+    .passage-number { color: #9FC4FF; font-size: 12px; }
+    .passage-source { min-width: 0; color: var(--ink); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+    .passage-page { display: block; margin-top: 2px; color: var(--quiet); font-size: 12px; }
 
-    .composer-area {
-      width: min(100%, 850px);
-      align-self: center;
-      padding: 0 clamp(16px, 4vw, 46px) 15px;
-    }
-    .prompt-chips { display: flex; gap: 6px; margin: 0 0 10px 38px; overflow-x: auto; scrollbar-width: thin; }
+    .composer-area { width: min(100%, 900px); align-self: center; padding: 0 clamp(16px, 4vw, 46px) 17px; }
+    .prompt-chips { display: flex; gap: 8px; margin: 0 0 11px 46px; overflow-x: auto; scrollbar-width: thin; }
     .prompt-chip {
       flex: 0 0 auto;
-      min-height: 25px;
-      padding: 2px 7px;
-      border: 1px solid var(--border);
-      border-radius: 2px;
-      background: transparent;
+      min-height: 35px;
+      padding: 5px 13px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--panel-raised);
       color: var(--muted);
       cursor: pointer;
-      font-size: 9px;
-      transition: border-color 120ms ease, background-color 120ms ease;
+      font-size: 12px;
+      transition: background-color 120ms ease;
     }
-    .prompt-chip:hover { border-color: var(--rust); background: #FBF1ED; }
+    .prompt-chip:hover { background: var(--panel-hover); color: var(--ink); }
     .composer {
       display: grid;
-      grid-template-columns: 27px minmax(0, 1fr) auto;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
       gap: 10px;
       align-items: end;
-      padding: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      transition: border-color 120ms ease, background-color 120ms ease;
+      padding: 11px;
+      border-radius: 17px;
+      background: var(--panel);
+      transition: background-color 120ms ease;
     }
-    .composer:focus-within { border-color: var(--rust); }
+    .composer:focus-within { background: #202529; }
     .composer-mark {
       display: grid;
-      width: 25px;
-      height: 25px;
+      width: 34px;
+      height: 34px;
       place-items: center;
-      border: 1px solid var(--border);
-      color: var(--subtle);
-      font-family: var(--mono);
-      font-size: 10px;
+      border-radius: 12px;
+      background: var(--panel-raised);
+      color: var(--muted);
+      font-size: 16px;
     }
     .question-input {
       width: 100%;
-      min-height: 25px;
+      min-height: 34px;
       max-height: 132px;
-      padding: 3px 0;
+      padding: 6px 1px;
       resize: none;
       border: 0;
       outline: 0;
       background: transparent;
       color: var(--ink);
-      font-size: 12px;
-      line-height: 1.6;
+      font-size: 16px;
+      line-height: 1.5;
     }
     .question-input:focus-visible { outline: none; }
-    .question-input::placeholder { color: var(--subtle); }
+    .question-input::placeholder { color: var(--quiet); }
     .send-button {
-      min-width: 68px;
-      height: 30px;
-      padding: 0 10px;
-      border: 1px solid var(--rust);
-      border-radius: 2px;
-      background: var(--rust);
-      color: #FFFFFF;
+      min-width: 72px;
+      height: 36px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
       cursor: pointer;
-      font-size: 10px;
+      font-size: 13px;
       font-weight: 600;
-      transition: border-color 120ms ease, background-color 120ms ease;
+      transition: background-color 120ms ease;
     }
-    .send-button:hover:not(:disabled) { border-color: #963C20; background: #963C20; }
+    .send-button:hover:not(:disabled) { background: #3272CE; }
     .send-button:disabled { cursor: wait; opacity: .58; }
-    .composer-meta { display: flex; justify-content: space-between; gap: 12px; margin: 6px 0 0 38px; color: var(--subtle); font-size: 9px; }
-    .composer-meta kbd { padding: 1px 4px; border: 1px solid var(--border); border-radius: 2px; background: var(--surface); color: var(--muted); font-family: var(--mono); font-size: 8px; }
-    .empty-list { color: var(--muted); font-size: 10px; }
+    .composer-meta { display: flex; justify-content: space-between; gap: 12px; margin: 8px 3px 0 46px; color: var(--quiet); font-size: 11px; }
     .hidden { display: none !important; }
 
     @media (max-width: 760px) {
       .app { min-height: 520px; }
-      .topbar { gap: 8px; padding: 0 12px; }
-      .topbar-tools { gap: 8px; }
-      .brand-tag, .toggle-label { display: none; }
-      .workspace { display: flex; flex-direction: column; }
-      .sources-sidebar { max-height: 300px; flex: 0 0 auto; border-right: 0; border-bottom: 1px solid var(--border); }
-      .sidebar-inner { width: 100%; padding: 12px; }
-      .section-heading { margin-bottom: 9px; }
-      .source-list { max-height: 116px; flex: 0 1 auto; }
-      .sidebar-notes { grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 8px; }
-      .sidebar-notes .note-block:last-child { grid-column: 1 / -1; }
+      .topbar { min-height: 60px; gap: 8px; padding: 0 12px; }
+      .topbar-tools { gap: 7px; }
+      .brand-mark { width: 34px; height: 34px; border-radius: 12px; }
+      .brand-name { font-size: 16px; }
+      .workspace { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+      .sources-sidebar { max-height: 295px; flex: 0 0 auto; }
+      .sidebar-inner { width: 100%; padding: 15px; }
+      .section-heading { margin-bottom: 11px; }
+      .source-list { max-height: 110px; flex: 0 1 auto; }
+      .sidebar-note { padding-top: 9px; }
       .workspace.sources-collapsed .sources-sidebar { display: none; }
-      .chat-heading { min-height: 44px; padding: 0 13px; }
-      .thread { padding: 18px 14px; }
-      .composer-area { padding: 0 12px 11px; }
+      .chat-heading { min-height: 54px; padding: 0 16px; }
+      .thread { padding: 20px 15px; }
+      .composer-area { padding: 0 12px 12px; }
       .prompt-chips { margin-left: 0; }
-      .composer-meta { margin-left: 0; }
-      .endpoint-label { font-size: 9px; }
+      .composer-meta { margin-left: 3px; }
     }
-
-    @media (max-width: 420px) {
-      .health-pill { padding: 0 6px; font-size: 9px; }
-      .source-total { gap: 4px; font-size: 9px; }
-      .toolbar-button { padding: 0 6px; font-size: 9px; }
+    @media (max-width: 440px) {
+      .topbar { padding: 0 9px; }
+      .brand { gap: 7px; }
+      .brand-mark { width: 31px; height: 31px; border-radius: 11px; font-size: 16px; }
+      .brand-name { font-size: 14px; }
       .topbar-tools { gap: 5px; }
-      .brand { gap: 6px; }
-      .brand-name { font-size: 12px; }
-      .chat-heading { gap: 8px; }
-      .chat-heading-title { gap: 6px; }
-      .active-scope { max-width: 130px; }
-      .composer { grid-template-columns: 22px minmax(0, 1fr) auto; gap: 7px; padding: 8px; }
-      .composer-mark { width: 22px; height: 22px; }
-      .send-button { min-width: 54px; }
+      .health-pill { min-height: 31px; gap: 5px; padding: 0 8px; font-size: 10px; }
+      .source-total { gap: 3px; font-size: 10px; }
+      .source-total strong { font-size: 12px; }
+      .toolbar-button { min-height: 31px; padding: 0 8px; font-size: 10px; }
+      .chat-heading h2 { font-size: 15px; }
+      .active-scope { max-width: 132px; font-size: 11px; }
+      .turn { max-width: 94%; gap: 8px; }
+      .turn-marker { width: 29px; height: 29px; border-radius: 10px; }
+      .answer-text { font-size: 15px; }
+      .prompt-chip { min-height: 32px; font-size: 11px; }
+      .composer { grid-template-columns: 29px minmax(0, 1fr) auto; gap: 7px; padding: 8px; }
+      .composer-mark { width: 29px; height: 29px; border-radius: 10px; }
+      .question-input { min-height: 29px; font-size: 14px; }
+      .send-button { min-width: 57px; height: 32px; padding: 0 9px; font-size: 11px; }
+      .composer-meta { font-size: 9px; }
     }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
     }
@@ -533,54 +460,37 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">N</span>
-        <span class="brand-name">NotesCore<span class="brand-tag">/ field notes</span></span>
+        <span class="brand-name">NotesCore</span>
       </div>
       <div class="topbar-tools">
-        <button class="toolbar-button" id="sourcesToggle" type="button" aria-expanded="true" aria-controls="sourcesSidebar">
-          <span class="toggle-label">Sources</span><span aria-hidden="true">▤</span>
-        </button>
+        <button class="toolbar-button" id="sourcesToggle" type="button" aria-expanded="true" aria-controls="sourcesSidebar">Mənbələr</button>
         <span class="health-pill" id="healthPill" data-state="checking" role="status" aria-live="polite">
           <span class="health-dot" aria-hidden="true"></span>
-          <span id="healthText">Checking /health</span>
+          <span id="healthText">API yoxlanır</span>
         </span>
-        <span class="source-total"><strong id="sourceCount">—</strong><span>sources</span></span>
-        <button class="toolbar-button" id="clearButton" type="button" title="Clear conversation">Clear</button>
+        <span class="source-total"><strong id="sourceCount">—</strong><span>mənbə</span></span>
+        <button class="toolbar-button" id="clearButton" type="button">Təmizlə</button>
       </div>
     </header>
 
     <div class="workspace" id="workspace">
-      <aside class="sources-sidebar" id="sourcesSidebar" aria-label="Source documents">
+      <aside class="sources-sidebar" id="sourcesSidebar" aria-label="Mənbələr">
         <div class="sidebar-inner">
           <div class="section-heading">
-            <h2>Sources</h2>
-            <span class="section-index">INDEX / 01</span>
+            <h2>Mənbələr</h2>
+            <span class="source-count-small" id="sidebarSourceCount">0</span>
           </div>
-          <label class="field-label" for="sourceSearch">Filter documents</label>
-          <input class="source-search" id="sourceSearch" type="search" placeholder="Search filenames..." autocomplete="off">
+          <input class="source-search" id="sourceSearch" type="search" placeholder="Axtar..." aria-label="Mənbələrdə axtar" autocomplete="off">
           <div class="scope-row">
-            <span class="scope-label">Question scope</span>
+            <span>Sualın mənbəyi</span>
             <button class="all-sources" id="allSources" type="button" aria-pressed="true">Hamısı</button>
           </div>
           <ul class="source-list" id="sourceList" aria-live="polite">
-            <li class="source-empty">Loading source index...</li>
+            <li class="source-empty">Mənbələr yüklənir...</li>
           </ul>
-          <div class="sidebar-notes">
-            <div class="note-block">
-              <span class="note-label">Index status</span>
-              <span class="note-text" id="indexNote">Checking ChromaDB availability.</span>
-            </div>
-            <div class="note-block">
-              <span class="note-label">Ingest</span>
-              <span class="note-text">Refresh local notes with <code class="endpoint">python src\ingest.py</code>.</span>
-            </div>
-            <div class="note-block">
-              <span class="note-label">API routes</span>
-              <span class="endpoint-list">
-                <code class="endpoint">GET /health</code>
-                <code class="endpoint">GET /sources</code>
-                <code class="endpoint">POST /ask</code>
-              </span>
-            </div>
+          <div class="sidebar-note">
+            <strong id="indexNote">Baza yoxlanır</strong>
+            <span>PDF-ləri yenilə: python src\ingest.py</span>
           </div>
         </div>
       </aside>
@@ -588,35 +498,33 @@
       <main class="chat-column">
         <div class="chat-heading">
           <div class="chat-heading-title">
-            <h2>Study notes</h2>
-            <span class="active-scope" id="activeScope">All indexed sources</span>
+            <h2>Söhbət</h2>
+            <span class="active-scope" id="activeScope">Bütün qeydlər</span>
           </div>
-          <code class="endpoint-label">POST /ask</code>
         </div>
 
-        <section class="thread" id="thread" aria-label="NotesCore conversation" role="log" aria-live="polite" aria-relevant="additions text">
+        <section class="thread" id="thread" aria-label="NotesCore söhbəti" role="log" aria-live="polite" aria-relevant="additions text">
           <div class="empty-state" id="emptyState">
-            <span class="empty-index">NOTE / 000</span>
-            <h3>Ask from the material, not beyond it.</h3>
-            <p>Answers are generated from retrieved notes. When the indexed context does not contain an answer, NotesCore is instructed to say so. Citations link to the source records returned by <span class="mono">/ask</span>.</p>
+            <h3>Qeydlərin barədə sual ver.</h3>
+            <p>Cavab yalnız tapılan mənbələrə əsaslanır.</p>
           </div>
         </section>
 
         <footer class="composer-area">
-          <div class="prompt-chips" aria-label="Example questions">
+          <div class="prompt-chips" aria-label="Nümunə suallar">
             <button class="prompt-chip" type="button" data-question="Alman dilində “Guten Morgen” nə deməkdir?">Guten Morgen nə deməkdir?</button>
             <button class="prompt-chip" type="button" data-question="Cəm isimlər hansı artikllə işlənir?">Cəm isimlərin artikli</button>
             <button class="prompt-chip" type="button" data-question="Törəmənin həndəsi mənası nədir?">Törəmənin mənası</button>
           </div>
           <form class="composer" id="askForm">
-            <span class="composer-mark" aria-hidden="true">?</span>
-            <label class="hidden" for="questionInput">Question about indexed notes</label>
-            <textarea class="question-input" id="questionInput" rows="1" maxlength="4000" placeholder="Ask a question about your notes..." autocomplete="off"></textarea>
-            <button class="send-button" id="sendButton" type="submit">Ask</button>
+            <span class="composer-mark" aria-hidden="true">+</span>
+            <label class="hidden" for="questionInput">Sualını yaz</label>
+            <textarea class="question-input" id="questionInput" rows="1" maxlength="4000" placeholder="Sualını yaz..." autocomplete="off"></textarea>
+            <button class="send-button" id="sendButton" type="submit">Göndər</button>
           </form>
           <div class="composer-meta">
-            <span>Only indexed notes are sent as answer context.</span>
-            <span><kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send</span>
+            <span>Yalnız dərs qeydləri</span>
+            <span>⌘ / Ctrl + Enter</span>
           </div>
         </footer>
       </main>
@@ -625,12 +533,12 @@
 
   <script>
     const workspace = document.getElementById("workspace");
-    const sourcesSidebar = document.getElementById("sourcesSidebar");
     const sourcesToggle = document.getElementById("sourcesToggle");
     const healthPill = document.getElementById("healthPill");
     const healthText = document.getElementById("healthText");
     const indexNote = document.getElementById("indexNote");
     const sourceCount = document.getElementById("sourceCount");
+    const sidebarSourceCount = document.getElementById("sidebarSourceCount");
     const sourceSearch = document.getElementById("sourceSearch");
     const sourceList = document.getElementById("sourceList");
     const allSources = document.getElementById("allSources");
@@ -652,21 +560,22 @@
 
     function updateSourceCount() {
       const count = selectedSource ? 1 : indexedSources.length;
-      sourceCount.textContent = String(count).padStart(2, "0");
+      sourceCount.textContent = String(count);
+      sidebarSourceCount.textContent = String(indexedSources.length);
     }
 
     async function refreshHealth() {
       try {
         const response = await fetch("/health", { cache: "no-store" });
-        if (!response.ok) throw new Error(`GET /health returned ${response.status}`);
+        if (!response.ok) throw new Error();
         const health = await response.json();
         if (health.chroma_exists) {
-          setHealth("healthy", "API / DB healthy", "FastAPI is responding and CHROMA_DIR exists.");
+          setHealth("healthy", "Baza hazır", "ChromaDB işləyir");
         } else {
-          setHealth("error", "DB unavailable", "API is responding, but CHROMA_DIR was not found.");
+          setHealth("error", "Baza tapılmadı", "Əvvəl PDF-ləri indekslə");
         }
       } catch {
-        setHealth("error", "API unavailable", "Could not reach GET /health.");
+        setHealth("error", "API əlçatan deyil", "FastAPI serverini yoxla");
       }
     }
 
@@ -681,8 +590,8 @@
         const empty = document.createElement("li");
         empty.className = "source-empty";
         empty.textContent = indexedSources.length
-          ? "No filenames match this filter."
-          : "No indexed source documents are available.";
+          ? "Mənbə tapılmadı."
+          : "İndekslənmiş mənbə yoxdur.";
         sourceList.append(empty);
         return;
       }
@@ -707,7 +616,7 @@
         const pages = document.createElement("span");
         pages.className = "source-pages";
         const pageCount = Array.isArray(source.pages) ? source.pages.length : 0;
-        pages.textContent = `${pageCount} ${pageCount === 1 ? "page" : "pages"}`;
+        pages.textContent = `${pageCount} səhifə`;
         copy.append(filename, pages);
         choice.append(marker, copy);
         item.append(choice);
@@ -718,7 +627,7 @@
     function selectSource(filename) {
       selectedSource = filename;
       const selected = indexedSources.find((source) => source.filename === filename);
-      activeScope.textContent = selected ? selected.filename : "All indexed sources";
+      activeScope.textContent = selected ? selected.filename : "Bütün qeydlər";
       allSources.setAttribute("aria-pressed", String(!filename));
       updateSourceCount();
       renderSources();
@@ -727,9 +636,9 @@
     async function loadSources() {
       try {
         const response = await fetch("/sources", { cache: "no-store" });
-        if (!response.ok) throw new Error(`GET /sources returned ${response.status}`);
+        if (!response.ok) throw new Error();
         const sources = await response.json();
-        if (!Array.isArray(sources)) throw new Error("Unexpected /sources response.");
+        if (!Array.isArray(sources)) throw new Error();
         indexedSources = sources.filter((source) =>
           source && typeof source.filename === "string" && Array.isArray(source.pages)
         );
@@ -742,15 +651,11 @@
       } catch {
         indexedSources = [];
         selectedSource = "";
-        activeScope.textContent = "All indexed sources";
+        activeScope.textContent = "Bütün qeydlər";
         allSources.setAttribute("aria-pressed", "true");
         updateSourceCount();
         renderSources();
       }
-    }
-
-    function scrollToLatest() {
-      thread.scrollTop = thread.scrollHeight;
     }
 
     function addTurn(role, text, options = {}) {
@@ -761,20 +666,18 @@
       const marker = document.createElement("span");
       marker.className = "turn-marker";
       marker.setAttribute("aria-hidden", "true");
-      marker.textContent = role === "user" ? "U" : "N";
-
+      marker.textContent = role === "user" ? "S" : "N";
       const content = document.createElement("div");
       content.className = "turn-content";
       const meta = document.createElement("div");
       meta.className = "turn-meta";
       const name = document.createElement("span");
       name.className = "turn-name";
-      name.textContent = role === "user" ? "You" : "NotesCore";
+      name.textContent = role === "user" ? "Sən" : "NotesCore";
       const kind = document.createElement("span");
       kind.className = "turn-kind";
-      kind.textContent = role === "user" ? "QUESTION" : options.error ? "REQUEST ERROR" : "ANSWER";
+      kind.textContent = role === "user" ? "SUAL" : options.error ? "XƏTA" : "CAVAB";
       meta.append(name, kind);
-
       const answer = document.createElement("p");
       answer.className = "answer-text";
       answer.textContent = text;
@@ -786,17 +689,17 @@
         details.className = "retrieval-drawer";
         const summary = document.createElement("summary");
         const summaryText = document.createElement("span");
-        summaryText.textContent = "Retrieved Passages";
+        summaryText.textContent = "Tapılan hissələr";
         const count = document.createElement("span");
-        count.className = "retrieval-label";
-        count.textContent = `${sources.length} source ${sources.length === 1 ? "record" : "records"}`;
+        count.className = "retrieval-count";
+        count.textContent = `${sources.length} mənbə`;
         summary.append(summaryText, count);
 
         const note = document.createElement("p");
         note.className = "passage-note";
         note.textContent = sources.length
-          ? "The current /ask response includes source metadata, not chunk text. These are the retrieved citation records."
-          : "No source records were returned for this answer. The API does not expose retrieved passage text.";
+          ? "API mənbə və səhifəni qaytarır; pasaj mətnini yox."
+          : "Bu cavab üçün mənbə qaytarılmadı.";
         const list = document.createElement("ol");
         list.className = "passage-list";
         const passageItems = [];
@@ -814,28 +717,26 @@
           if (match) {
             const page = document.createElement("span");
             page.className = "passage-page";
-            page.textContent = `səhifə ${match[2]}`;
+            page.textContent = `Səhifə ${match[2]}`;
             sourceText.append(page);
           }
           item.append(number, sourceText);
           list.append(item);
           passageItems.push(item);
         });
-
         details.append(summary, note, list);
-        content.append(details);
 
         if (sources.length > 0) {
           const citations = document.createElement("div");
           citations.className = "inline-citations";
-          citations.setAttribute("aria-label", "Answer citations");
+          citations.setAttribute("aria-label", "Cavab mənbələri");
           sources.forEach((source, index) => {
             const citation = document.createElement("button");
             citation.className = "citation-chip";
             citation.type = "button";
             citation.textContent = `[${index + 1}]`;
             citation.title = String(source);
-            citation.setAttribute("aria-label", `Open citation ${index + 1}: ${source}`);
+            citation.setAttribute("aria-label", `Mənbə ${index + 1}: ${source}`);
             citation.addEventListener("click", () => {
               details.open = true;
               passageItems[index].scrollIntoView({ block: "nearest" });
@@ -843,13 +744,13 @@
             citations.append(citation);
           });
           content.append(citations);
-          content.insertBefore(citations, details);
         }
+        content.append(details);
       }
 
       turn.append(marker, content);
       thread.append(turn);
-      scrollToLatest();
+      thread.scrollTop = thread.scrollHeight;
       return turn;
     }
 
@@ -870,15 +771,15 @@
       name.textContent = "NotesCore";
       const kind = document.createElement("span");
       kind.className = "turn-kind";
-      kind.textContent = "RETRIEVING";
+      kind.textContent = "AXTARILIR";
       const state = document.createElement("p");
       state.className = "answer-text";
-      state.textContent = "Searching indexed notes…";
+      state.textContent = "Qeydlərdə axtarılır...";
       meta.append(name, kind);
       content.append(meta, state);
       turn.append(marker, content);
       thread.append(turn);
-      scrollToLatest();
+      thread.scrollTop = thread.scrollHeight;
       return turn;
     }
 
@@ -909,14 +810,14 @@
         }
         if (!response.ok) {
           if (response.status === 503) refreshHealth();
-          throw new Error(payload.detail || `POST /ask returned ${response.status}`);
+          throw new Error(payload.detail || `Sorğu alınmadı (${response.status})`);
         }
         if (typeof payload.answer !== "string" || !Array.isArray(payload.sources)) {
-          throw new Error("Unexpected /ask response.");
+          throw new Error("API cavab formatı yanlışdır.");
         }
         addTurn("assistant", payload.answer, { sources: payload.sources });
       } catch (error) {
-        addTurn("assistant", `Request failed: ${error.message || "Could not reach the API."}`, { error: true });
+        addTurn("assistant", `Xəta: ${error.message || "API ilə əlaqə qurmaq mümkün olmadı."}`, { error: true });
       } finally {
         loading.remove();
         requestInFlight = false;
@@ -929,19 +830,16 @@
       event.preventDefault();
       ask(questionInput.value);
     });
-
     questionInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.isComposing) {
         event.preventDefault();
         askForm.requestSubmit();
       }
     });
-
     questionInput.addEventListener("input", () => {
       questionInput.style.height = "auto";
       questionInput.style.height = `${Math.min(questionInput.scrollHeight, 132)}px`;
     });
-
     sourceSearch.addEventListener("input", renderSources);
     allSources.addEventListener("click", () => selectSource(""));
     document.getElementById("clearButton").addEventListener("click", () => {
@@ -952,16 +850,13 @@
       questionInput.style.height = "auto";
       questionInput.focus();
     });
-
     document.querySelectorAll("[data-question]").forEach((button) => {
       button.addEventListener("click", () => ask(button.dataset.question));
     });
-
     sourcesToggle.addEventListener("click", () => {
       const collapsed = workspace.classList.toggle("sources-collapsed");
       sourcesToggle.setAttribute("aria-expanded", String(!collapsed));
     });
-
     if (window.matchMedia("(max-width: 760px)").matches) {
       workspace.classList.add("sources-collapsed");
       sourcesToggle.setAttribute("aria-expanded", "false");

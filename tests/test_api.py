@@ -28,7 +28,7 @@ class ApiTests(unittest.TestCase):
         self.assertIn("text/html", response.headers["content-type"])
         self.assertIn("NotesCore", response.text)
         self.assertIn('id="sourceList"', response.text)
-        self.assertIn("Retrieved Passages", response.text)
+        self.assertIn("Tapılan hissələr", response.text)
 
     def test_local_preview_origin_is_allowed_by_cors(self):
         response = self.client.options(
