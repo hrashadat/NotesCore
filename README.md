@@ -1,5 +1,11 @@
 # NotesCore
 
+<div align="center">
+  <img src="assets/Gemini_Generated_Image_5ad636a6feba2aaa.jpeg" alt="NotesCore Logo" width="220">
+  <br>
+  <img src="assets/mascot.png" alt="NotesCore Mascot" width="220">
+</div>
+
 **PDF sənədlərində axtarış et, istinadlı cavab al.**
 
 NotesCore PDF sənədlərində sualına uyğun hissələri tapır və cavabını həmin mətnə əsasən verir. Cavabla birlikdə mənbə faylı və səhifə də göstərilir. Sənəddə cavab yoxdursa, sistem bunu açıq deyir — özündən məlumat uydurmur.

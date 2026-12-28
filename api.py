@@ -12,6 +12,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from langchain_community.vectorstores import Chroma
 from langchain_google_genai import (
     ChatGoogleGenerativeAI,
@@ -30,6 +31,7 @@ COLLECTION_NAME = "langchain"
 UPLOAD_TOKEN = os.getenv("UPLOAD_TOKEN", "")
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_UPLOAD_REQUEST_BYTES = MAX_UPLOAD_BYTES + 128 * 1024
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 WEB_INDEX = Path(__file__).resolve().parent / "web" / "index.html"
 CORS_ORIGINS = [
     origin.strip()
@@ -123,6 +125,8 @@ class UploadSizeLimitMiddleware:
 
 
 app.add_middleware(UploadSizeLimitMiddleware)
+if ASSETS_DIR.is_dir():
+    app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 
 class AskRequest(BaseModel):

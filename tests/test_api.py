@@ -35,6 +35,9 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response.headers["content-type"])
         self.assertIn("NotesCore", response.text)
+        self.assertIn('href="/assets/notescore-logo.png"', response.text)
+        self.assertIn('src="/assets/notescore-logo.png"', response.text)
+        self.assertIn('src="/assets/mascot.png"', response.text)
         self.assertIn('id="sourcePicker"', response.text)
         self.assertIn('id="uploadButton"', response.text)
         self.assertIn('id="uploadDialog"', response.text)
@@ -42,6 +45,24 @@ class ApiTests(unittest.TestCase):
         self.assertNotIn('id="sourcesSidebar"', response.text)
         self.assertNotIn('class="composer-mark"', response.text)
         self.assertIn("Tapılan hissələr", response.text)
+
+    def test_assets_serve_mascot_and_logo_images(self):
+        assets = (
+            ("mascot.png", "image/png", b"\x89PNG\r\n\x1a\n"),
+            ("notescore-logo.png", "image/png", b"\x89PNG\r\n\x1a\n"),
+            (
+                "Gemini_Generated_Image_5ad636a6feba2aaa.jpeg",
+                "image/jpeg",
+                b"\xff\xd8\xff",
+            ),
+        )
+        for filename, content_type, signature in assets:
+            with self.subTest(filename=filename):
+                response = self.client.get(f"/assets/{filename}")
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.headers["content-type"], content_type)
+                self.assertTrue(response.content.startswith(signature))
 
     def test_local_preview_origin_allows_upload_header(self):
         response = self.client.options(
