@@ -1,4 +1,6 @@
+import tempfile
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -34,17 +36,20 @@ class ApiTests(unittest.TestCase):
         self.assertIn("text/html", response.headers["content-type"])
         self.assertIn("NotesCore", response.text)
         self.assertIn('id="sourcePicker"', response.text)
+        self.assertIn('id="uploadButton"', response.text)
+        self.assertIn('id="uploadDialog"', response.text)
         self.assertIn('<option value="">Hamısı</option>', response.text)
         self.assertNotIn('id="sourcesSidebar"', response.text)
         self.assertNotIn('class="composer-mark"', response.text)
         self.assertIn("Tapılan hissələr", response.text)
 
-    def test_local_preview_origin_is_allowed_by_cors(self):
+    def test_local_preview_origin_allows_upload_header(self):
         response = self.client.options(
-            "/ask",
+            "/upload",
             headers={
                 "Origin": "http://localhost:5500",
                 "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,x-upload-token",
             },
         )
 
@@ -52,6 +57,10 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(
             response.headers["access-control-allow-origin"],
             "http://localhost:5500",
+        )
+        self.assertIn(
+            "x-upload-token",
+            response.headers["access-control-allow-headers"].lower(),
         )
 
     def test_sources_returns_sorted_unique_page_numbers(self):
@@ -101,6 +110,94 @@ class ApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 502)
         self.assertNotIn("provider failure", response.text)
+
+    def test_upload_requires_configuration(self):
+        with patch.object(api, "UPLOAD_TOKEN", ""):
+            response = self.client.post(
+                "/upload",
+                files={"file": ("notes.pdf", b"%PDF-1.4", "application/pdf")},
+            )
+
+        self.assertEqual(response.status_code, 503)
+
+    def test_upload_rejects_invalid_token(self):
+        with patch.object(api, "UPLOAD_TOKEN", "expected-token"):
+            response = self.client.post(
+                "/upload",
+                files={"file": ("notes.pdf", b"%PDF-1.4", "application/pdf")},
+                headers={"X-Upload-Token": "wrong-token"},
+            )
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_upload_rejects_oversized_request_before_parsing(self):
+        with patch.object(api, "UPLOAD_TOKEN", "expected-token"):
+            response = self.client.post(
+                "/upload",
+                content=b"",
+                headers={
+                    "X-Upload-Token": "expected-token",
+                    "Content-Length": str(api.MAX_UPLOAD_REQUEST_BYTES + 1),
+                },
+            )
+
+        self.assertEqual(response.status_code, 413)
+
+    def test_upload_rejects_non_pdf_content(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with (
+                patch.object(api, "UPLOAD_TOKEN", "expected-token"),
+                patch.dict(api.os.environ, {"GOOGLE_API_KEY": "test-key"}),
+                patch.object(api, "PDF_DIR", temp_dir),
+            ):
+                response = self.client.post(
+                    "/upload",
+                    files={"file": ("notes.pdf", b"not a PDF", "application/pdf")},
+                    headers={"X-Upload-Token": "expected-token"},
+                )
+
+        self.assertEqual(response.status_code, 415)
+
+    def test_upload_indexes_pdf_and_reports_pages(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            pdf_directory = Path(temp_dir) / "pdfs"
+            chroma_directory = Path(temp_dir) / "chroma"
+            chunks = [
+                SimpleNamespace(
+                    metadata={"source": str(pdf_directory / "notes.pdf"), "page": 0},
+                    page_content="A useful passage.",
+                ),
+                SimpleNamespace(
+                    metadata={"source": str(pdf_directory / "notes.pdf"), "page": 2},
+                    page_content="Another passage.",
+                ),
+            ]
+            vector_store = SimpleNamespace(
+                add_documents=Mock(return_value=["chunk-1", "chunk-2"]),
+                delete=Mock(),
+            )
+            with (
+                patch.object(api, "UPLOAD_TOKEN", "expected-token"),
+                patch.dict(api.os.environ, {"GOOGLE_API_KEY": "test-key"}),
+                patch.object(api, "PDF_DIR", str(pdf_directory)),
+                patch.object(api, "CHROMA_DIR", str(chroma_directory)),
+                patch.object(api, "load_pdf_chunks", return_value=chunks),
+                patch.object(api, "GoogleGenerativeAIEmbeddings"),
+                patch.object(api, "Chroma", return_value=vector_store),
+            ):
+                response = self.client.post(
+                    "/upload",
+                    files={"file": ("notes.pdf", b"%PDF-1.4 test", "application/pdf")},
+                    headers={"X-Upload-Token": "expected-token"},
+                )
+
+            self.assertEqual(response.status_code, 201)
+            self.assertEqual(
+                response.json(),
+                {"filename": "notes.pdf", "pages": [1, 3], "chunks": 2},
+            )
+            self.assertTrue((pdf_directory / "notes.pdf").is_file())
+            vector_store.add_documents.assert_called_once()
 
     def test_balanced_retrieval_selects_distinct_sources_first(self):
         docs = [

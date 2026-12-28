@@ -110,6 +110,36 @@
       transition: background-color 120ms ease;
     }
     .toolbar-button:hover { background: var(--panel-hover); }
+    .upload-dialog {
+      width: min(92vw, 460px);
+      padding: 22px;
+      border: 1px solid var(--soft-line);
+      border-radius: 20px;
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .45);
+    }
+    .upload-dialog::backdrop { background: rgba(0, 0, 0, .66); }
+    .upload-dialog h2 { margin: 0; font-size: 19px; }
+    .upload-note { margin: 8px 0 17px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .upload-form { display: grid; gap: 12px; }
+    .upload-field { display: grid; gap: 7px; color: var(--muted); font-size: 12px; }
+    .upload-field input {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: 11px;
+      background: var(--panel-raised);
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .upload-status { min-height: 20px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .upload-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .upload-actions button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 11px; cursor: pointer; }
+    .upload-cancel { background: var(--panel-raised); color: var(--muted); }
+    .upload-submit { background: var(--accent); color: #fff; font-weight: 600; }
+    .upload-submit:disabled { cursor: wait; opacity: .58; }
 
     .workspace {
       display: flex;
@@ -374,6 +404,7 @@
           <span class="health-dot" aria-hidden="true"></span>
           <span id="healthText">API yoxlanır</span>
         </span>
+        <button class="toolbar-button" id="uploadButton" type="button" aria-haspopup="dialog">PDF əlavə et</button>
         <button class="toolbar-button" id="clearButton" type="button">Təmizlə</button>
       </div>
     </header>
@@ -391,7 +422,7 @@
 
         <section class="thread" id="thread" aria-label="NotesCore söhbəti" role="log" aria-live="polite" aria-relevant="additions text">
           <div class="empty-state" id="emptyState">
-            <h3>Qeydlərin barədə sual ver.</h3>
+            <h3>PDF sənədlərin barədə sual ver.</h3>
             <p>Cavab yalnız tapılan mənbələrə əsaslanır.</p>
           </div>
         </section>
@@ -408,13 +439,33 @@
             <button class="send-button" id="sendButton" type="submit">Göndər</button>
           </form>
           <div class="composer-meta">
-            <span>Yalnız dərs qeydləri</span>
+            <span>Yalnız yüklənmiş PDF-lər</span>
             <span>⌘ / Ctrl + Enter</span>
           </div>
         </footer>
       </main>
     </div>
   </div>
+
+  <dialog class="upload-dialog" id="uploadDialog" aria-labelledby="uploadTitle">
+    <h2 id="uploadTitle">PDF əlavə et</h2>
+    <p class="upload-note">PDF serverdə müvəqqəti saxlanacaq və indeksləmə üçün mətn Gemini API-yə ötürüləcək. Render Free-də fayl restart və ya deploy zamanı silinə bilər.</p>
+    <form class="upload-form" id="uploadForm">
+      <label class="upload-field" for="pdfFileInput">
+        PDF faylı (ən çox 20 MB)
+        <input id="pdfFileInput" name="file" type="file" accept=".pdf,application/pdf" required>
+      </label>
+      <label class="upload-field" for="uploadTokenInput">
+        Yükləmə tokeni
+        <input id="uploadTokenInput" type="password" autocomplete="off" required>
+      </label>
+      <p class="upload-status" id="uploadStatus" role="status" aria-live="polite"></p>
+      <div class="upload-actions">
+        <button class="upload-cancel" id="closeUploadButton" type="button">Bağla</button>
+        <button class="upload-submit" id="submitUploadButton" type="submit">Yüklə</button>
+      </div>
+    </form>
+  </dialog>
 
   <script>
     const healthPill = document.getElementById("healthPill");
@@ -425,6 +476,12 @@
     const askForm = document.getElementById("askForm");
     const questionInput = document.getElementById("questionInput");
     const sendButton = document.getElementById("sendButton");
+    const uploadDialog = document.getElementById("uploadDialog");
+    const uploadForm = document.getElementById("uploadForm");
+    const pdfFileInput = document.getElementById("pdfFileInput");
+    const uploadTokenInput = document.getElementById("uploadTokenInput");
+    const uploadStatus = document.getElementById("uploadStatus");
+    const submitUploadButton = document.getElementById("submitUploadButton");
     let indexedSources = [];
     let selectedSource = "";
     let requestInFlight = false;
@@ -673,6 +730,53 @@
       questionInput.value = "";
       questionInput.style.height = "auto";
       questionInput.focus();
+    });
+    document.getElementById("uploadButton").addEventListener("click", () => {
+      uploadStatus.textContent = "";
+      uploadDialog.showModal();
+      pdfFileInput.focus();
+    });
+    document.getElementById("closeUploadButton").addEventListener("click", () => {
+      uploadDialog.close();
+      uploadTokenInput.value = "";
+    });
+    uploadForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const file = pdfFileInput.files[0];
+      if (!file) return;
+      if (file.size > 20 * 1024 * 1024) {
+        uploadStatus.textContent = "PDF 20 MB-dan böyük ola bilməz.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+      uploadStatus.textContent = "PDF yüklənir və indekslənir...";
+      submitUploadButton.disabled = true;
+      try {
+        const response = await fetch("/upload", {
+          method: "POST",
+          headers: { "X-Upload-Token": uploadTokenInput.value },
+          body: formData
+        });
+        let payload = {};
+        try {
+          payload = await response.json();
+        } catch {
+          payload = {};
+        }
+        if (!response.ok) {
+          throw new Error(payload.detail || `Yükləmə alınmadı (${response.status})`);
+        }
+        uploadStatus.textContent = `Hazırdır: ${payload.filename} — ${payload.pages.length} səhifə, ${payload.chunks} hissə.`;
+        pdfFileInput.value = "";
+        await Promise.all([refreshHealth(), loadSources()]);
+      } catch (error) {
+        uploadStatus.textContent = `Xəta: ${error.message || "PDF yüklənmədi."}`;
+      } finally {
+        uploadTokenInput.value = "";
+        submitUploadButton.disabled = false;
+      }
     });
     document.querySelectorAll("[data-question]").forEach((button) => {
       button.addEventListener("click", () => ask(button.dataset.question));

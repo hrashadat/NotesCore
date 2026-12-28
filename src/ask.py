@@ -113,7 +113,7 @@ def main():
 
         context = "\n\n---\n\n".join(context_parts)
 
-        prompt = f"""Sən dərs qeydləri üzrə köməkçisən.
+        prompt = f"""Sənədlər üzrə köməkçi kimi cavab ver.
 Yalnız aşağıdakı KONTEKST-ə əsaslanaraq suala Azərbaycan dilində aydın və qısa cavab ver.
 Əgər cavab kontekstdə yoxdursa, bunu açıq şəkildə de və özündən heç nə uydurma.
 
